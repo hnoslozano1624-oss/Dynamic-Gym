@@ -132,7 +132,7 @@ links.forEach(function(a){a.setAttribute('aria-haspopup','dialog');a.addEventLis
 /* pizarra de recuerdos: la foto se desprende, viaja al centro y vuelve a su lugar */
 (function(){try{
 var B=document.querySelector('.pizarra');if(!B||!window.HTMLDialogElement)return;
-var ph=[].slice.call(B.querySelectorAll('.ph')),N=ph.length,DUR=520,cur=-1;
+var ph=[].slice.call(B.querySelectorAll('.ph')),N=ph.length,DUR=900,cur=-1;
 var red=matchMedia('(prefers-reduced-motion:reduce)').matches;
 var d=document.createElement('dialog');d.className='pz';d.setAttribute('aria-label','Foto ampliada');
 d.innerHTML='<div class="pz-bg"></div><button class="pz-x" aria-label="Cerrar">×</button><button class="pz-p" aria-label="Foto anterior">‹</button><button class="pz-n" aria-label="Foto siguiente">›</button>';
