@@ -856,3 +856,5 @@ dialog.pz::backdrop{background:transparent}
 .pz-mini{padding-top:96px}
 .pz-nota{max-width:70ch;margin:26px auto 0;text-align:center;color:var(--muted);font-size:15.5px;line-height:1.6}.pz-nota b{color:var(--ink)}
 @media (max-width:600px){.gancho{width:31px;height:86px;margin-left:-15.5px;top:-56px}.pizarra{row-gap:64px;padding-top:78px}.pz-mini{padding-top:78px}}
+/* celular: foto vertical grande que hace pareja con la anterior */
+@media (max-width:600px){.pizarra .pin.v.m-par{--w:45%}}
