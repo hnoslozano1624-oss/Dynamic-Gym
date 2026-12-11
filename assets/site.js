@@ -127,3 +127,56 @@ document.body.appendChild(d);
 d.addEventListener('click',function(e){if(e.target===d)d.close()});
 links.forEach(function(a){a.setAttribute('aria-haspopup','dialog');a.addEventListener('click',function(e){e.preventDefault();var l=document.getElementById('links'),b=document.getElementById('menu-btn');if(l&&l.classList.contains('open')){l.classList.remove('open');if(b)b.setAttribute('aria-expanded','false')}d.showModal()})});
 }catch(e){}})();
+
+
+/* pizarra de recuerdos: la foto se desprende, viaja al centro y vuelve a su lugar */
+(function(){try{
+var B=document.querySelector('.pizarra');if(!B||!window.HTMLDialogElement)return;
+var ph=[].slice.call(B.querySelectorAll('.ph')),N=ph.length,DUR=520,cur=-1;
+var red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var d=document.createElement('dialog');d.className='pz';d.setAttribute('aria-label','Foto ampliada');
+d.innerHTML='<div class="pz-bg"></div><button class="pz-x" aria-label="Cerrar">×</button><button class="pz-p" aria-label="Foto anterior">‹</button><button class="pz-n" aria-label="Foto siguiente">›</button>';
+document.body.appendChild(d);
+var bg=d.querySelector('.pz-bg'),bx=d.querySelector('.pz-x');
+ph.forEach(function(a){a._fig=a.parentNode});
+function mob(){return innerWidth<=600}
+function from(a){var r=a._fig.getBoundingClientRect();return 'translate('+(r.left+r.width/2-innerWidth/2)+'px,'+(r.top+r.height/2-innerHeight/2)+'px) rotate('+a._r+'deg) scale(1)'}
+function to(a){var s=Math.min((innerWidth-(mob()?20:150))/a._w,(innerHeight-(mob()?190:60))/a._h,1100/a._w);return 'translate(0px,'+(mob()?-12:0)+'px) rotate(0deg) scale('+s+')'}
+function out(a){
+  if(a.classList.contains('fly')){clearTimeout(a._t);a.classList.add('up');a.style.opacity='';a.style.transform=to(a);return}
+  var f=a._fig,m=/rotate\(([-\d.]+)/.exec(a.style.transform||'');
+  a._w=a.offsetWidth;a._h=a.offsetHeight;
+  var cs=getComputedStyle(a).transform,ang=0;if(cs&&cs!=='none'){var v=cs.match(/matrix\(([^)]+)\)/);if(v){v=v[1].split(',');ang=Math.atan2(parseFloat(v[1]),parseFloat(v[0]))*180/Math.PI}}
+  a._r=Math.round(ang*100)/100;
+  f.style.height=f.offsetHeight+'px';f.classList.add('out');
+  a.style.width=a._w+'px';a.style.left=(innerWidth-a._w)/2+'px';a.style.top=(innerHeight-a._h)/2+'px';
+  a.style.transition='none';a.classList.add('fly');
+  if(red){a.style.transform=to(a);a.style.opacity='0'}else a.style.transform=from(a);
+  d.insertBefore(a,bx);
+  var im=a.querySelector('img'),u=a.getAttribute('href');
+  if(!a._hd){a._hd=1;var t=new Image();t.onload=function(){im.src=u};t.src=u}
+  a.offsetWidth;a.style.transition='';a.classList.add('up');
+  if(red)a.style.opacity='1';else a.style.transform=to(a);
+}
+function back(a){
+  a.classList.remove('up');
+  if(red)a.style.opacity='0';else a.style.transform=from(a);
+  clearTimeout(a._t);
+  a._t=setTimeout(function(){
+    if(a.classList.contains('up'))return;
+    a.classList.remove('fly');a.style.cssText='';a._fig.appendChild(a);a._fig.style.height='';a._fig.classList.remove('out');
+  },red?220:DUR+30);
+}
+function open(i){if(!d.open){d.showModal();bg.offsetWidth;bg.classList.add('on')}cur=i;out(ph[i]);bx.focus({preventScroll:true})}
+function close(){if(cur<0)return;var a=ph[cur];cur=-1;bg.classList.remove('on');back(a);setTimeout(function(){if(cur<0&&d.open){d.close();try{a.focus({preventScroll:true})}catch(e){}}},red?230:DUR+40)}
+function go(k){if(cur<0)return;var a=ph[cur];back(a);cur=(cur+k+N)%N;out(ph[cur])}
+ph.forEach(function(a,i){a.addEventListener('click',function(e){e.preventDefault();if(!a.classList.contains('fly'))open(i)})});
+bx.addEventListener('click',close);
+d.querySelector('.pz-p').addEventListener('click',function(){go(-1)});
+d.querySelector('.pz-n').addEventListener('click',function(){go(1)});
+d.addEventListener('click',function(e){if(e.target===d||e.target===bg)close()});
+d.addEventListener('cancel',function(e){e.preventDefault();close()});
+d.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+var sx=null;d.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
+d.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>55)go(dx<0?1:-1)},{passive:true});
+}catch(e){}})();
