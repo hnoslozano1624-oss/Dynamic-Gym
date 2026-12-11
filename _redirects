@@ -1,0 +1,4 @@
+/pruebas / 301
+/pruebas/ / 301
+/pruebas/index.html / 301
+/pruebas/* /:splat 301

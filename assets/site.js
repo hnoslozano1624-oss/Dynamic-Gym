@@ -113,7 +113,7 @@ document.addEventListener('pointerover',function(e){var c=e.target.closest&&e.ta
 
 /* Deportistas: por ahora el botón no abre la página; muestra un aviso de «Próximamente» */
 (function(){try{
-var links=document.querySelectorAll('a.btn-dep[href="deportistas.html"],a.m-only[href="deportistas.html"]');
+var links=document.querySelectorAll('a.btn-dep[href^="deportistas"],a.m-only[href^="deportistas"]');
 if(!links.length||typeof HTMLDialogElement==='undefined')return;
 var d=document.createElement('dialog');d.className='soon';d.setAttribute('aria-labelledby','soon-t');
 d.innerHTML='<form method="dialog" class="soon-x"><button aria-label="Cerrar">×</button></form>'+
