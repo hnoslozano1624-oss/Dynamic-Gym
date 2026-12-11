@@ -790,3 +790,8 @@ dialog.soon .ticks{margin:0 0 22px}
 .soon-x button{width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1;color:inherit;cursor:pointer;border-radius:50%}
 .soon-x button:hover{background:rgba(1,22,74,.08)}
 @media (prefers-reduced-motion:reduce){dialog.soon{transition:none}}
+/* niveles en cinco columnas: títulos largos caben sin cortarse */
+.g5 .niv{padding:22px 20px}.g5 .niv h3{font-size:18px}
+@media (max-width:600px){.g5 .niv{padding:18px 16px}.g5 .niv h3{font-size:16px}.g5 .niv p{font-size:15px}}
+@media (max-width:380px){.g5 .niv{padding:16px 12px}.g5 .niv h3{font-size:15px}}
+@media (max-width:340px){.g5 .niv h3{font-size:14px;overflow-wrap:anywhere}}
