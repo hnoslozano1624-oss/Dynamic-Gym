@@ -756,3 +756,35 @@ body{max-width:100%;overflow-x:clip}
 /* Inicio: foto grupal horizontal, completa */
 .tight .media.wide{max-width:640px}.tight .media.wide img{aspect-ratio:1280/965;height:auto;object-position:center}
 @media (min-width:901px){.tight.split:has(.media.wide),.tight .split:has(.media.wide){grid-template-columns:1fr 1.15fr}}
+
+/* Niveles e insignias: insignias de cada nivel en acordeón */
+.nv-list{display:flex;flex-direction:column;gap:12px}
+.nv{border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(255,255,255,.05)}
+.nv>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;cursor:pointer;list-style:none;min-height:44px}
+.nv>summary::-webkit-details-marker{display:none}
+.nv>summary::after{content:"";flex:none;width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s cubic-bezier(0.23,1,0.32,1);margin-left:4px}
+.nv[open]>summary::after{transform:rotate(-135deg)}
+.nv-n{font-family:var(--f-display,inherit);font-size:20px;font-weight:700;flex:1}
+.nv-c{font-size:13px;color:rgba(255,255,255,.75)}
+.nv>summary:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:16px}
+.nv-g{padding:0 16px 18px}
+.nv-g .card h3{font-size:17px;margin-bottom:6px}
+.nv-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.nv-l li{position:relative;padding-left:18px;color:rgba(255,255,255,.9);line-height:1.4}
+.nv-l li::before{content:"";position:absolute;left:0;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--green)}
+.dark .card p.nv-note{font-style:italic;margin:0 0 8px;color:rgba(255,255,255,.75)}
+@media (prefers-reduced-motion:reduce){.nv>summary::after{transition:none}}
+
+/* Aviso «Próximamente» del botón Deportistas */
+dialog.soon{border:0;border-radius:20px;padding:30px 28px 26px;width:min(520px,calc(100vw - 32px));background:var(--surface,#fff);color:var(--ink,#0B1433);box-shadow:0 24px 70px rgba(1,12,48,.45);opacity:1;transform:none;transition:opacity 200ms cubic-bezier(0.23,1,0.32,1),transform 200ms cubic-bezier(0.23,1,0.32,1),overlay 200ms allow-discrete,display 200ms allow-discrete}
+dialog.soon:not([open]){opacity:0;transform:scale(.97)}
+@starting-style{dialog.soon[open]{opacity:0;transform:scale(.97)}}
+dialog.soon::backdrop{background:rgba(1,12,48,.62)}
+dialog.soon h2{font-size:clamp(24px,4vw,30px);margin:8px 0 12px}
+dialog.soon p{margin:0 0 16px;color:var(--muted,#4A5578);line-height:1.55}
+dialog.soon .ticks{margin:0 0 22px}
+.soon-a{display:flex;flex-wrap:wrap;gap:10px}.soon-a form{margin:0}
+.soon-x{position:absolute;top:10px;right:12px;margin:0}
+.soon-x button{width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1;color:inherit;cursor:pointer;border-radius:50%}
+.soon-x button:hover{background:rgba(1,22,74,.08)}
+@media (prefers-reduced-motion:reduce){dialog.soon{transition:none}}

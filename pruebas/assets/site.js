@@ -32,7 +32,7 @@ els.forEach(function(e){io.observe(e);var c=e.parentNode;c.addEventListener('cli
 (function(){try{
 var tr=document.querySelector('.lv-track[data-seq]');if(!tr)return;
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-var auto=matchMedia('(max-width:1024px), (pointer:coarse) and (max-width:1366px)').matches;
+var touch=matchMedia('(max-width:1024px), (pointer:coarse) and (max-width:1366px)').matches,auto=true;/* en todos los dispositivos el banner reproduce el video original en bucle, sin depender del scroll */
 var mob=matchMedia('(max-width:700px)').matches&&+tr.dataset.nM>=8;
 var n=mob?+tr.dataset.nM:+tr.dataset.n,pat=mob?tr.dataset.seqM:tr.dataset.seq;
 var hero=tr.querySelector('.hero.live'),stage=tr.querySelector('.lv-stage'),img=stage.querySelector('img');
@@ -50,7 +50,7 @@ function size(){var r=stage.getBoundingClientRect(),d=Math.min(window.devicePixe
  hero.style.minHeight='';
  if(mob){stage.style.height='';var nat=stage.offsetHeight,wh=hero.offsetHeight-nat,av=vh()-navH-wh-2;if(av<nat&&av>=190){stage.style.height=av+'px';W=Math.round(stage.getBoundingClientRect().width*Math.min(window.devicePixelRatio||1,2));H=Math.round(av*Math.min(window.devicePixelRatio||1,2));cv.width=W;cv.height=H}}
  pinned=!auto&&(hero.offsetHeight+navH)<=vh();
- var fill=pinned&&!mob;if(fill)hero.style.minHeight=Math.max(hero.offsetHeight,Math.min(vh()-navH,Math.round(stage.getBoundingClientRect().width/2.5*1.15)))+'px';
+ var fill=!touch&&!mob;if(fill)hero.style.minHeight=Math.max(hero.offsetHeight,Math.min(vh()-navH,Math.round(stage.getBoundingClientRect().width/2.5*1.15)))+'px';
  tr.classList.toggle('fill',fill);
  var extra=pinned?Math.round(Math.min(vh()*2.4,2200)):0;
  tr.style.height=(hero.offsetHeight+extra)+'px';tr.classList.toggle('pin',pinned);hero.style.top=pinned?navH+'px':'';shown=-1;target();loop()}
@@ -84,7 +84,7 @@ function loadAll(){var q=[];for(var i=1;i<n;i++)q.push(i);var run=0;
 addEventListener('scroll',req,{passive:true});addEventListener('resize',function(){if(innerWidth===lw)return;lw=innerWidth;size()});
 var vid=null;
 function startVid(){/* Celular y tableta: se reproduce el video original (30 fps, en bucle); si el dispositivo no lo permite, queda la secuencia de fotogramas */
- var u=tr.dataset.vid;if(!u||!auto)return false;vid=document.createElement('video');vid.className='lv-vid';[[u,'video/mp4'],[u.replace(/\.mp4$/,'.webm'),'video/webm']].forEach(function(x){var so=document.createElement('source');so.src=x[0];so.type=x[1];vid.appendChild(so)});vid.muted=true;vid.defaultMuted=true;vid.loop=true;vid.playsInline=true;vid.setAttribute('playsinline','');vid.setAttribute('muted','');vid.setAttribute('aria-hidden','true');vid.preload='auto';vid.style.objectPosition=Math.round(fx*100)+'% center';
+ var hd=!touch&&tr.dataset.vidD,u=hd||tr.dataset.vid;if(!u||!auto)return false;vid=document.createElement('video');vid.className='lv-vid';(hd?[[u,'video/mp4']]:[[u,'video/mp4'],[u.replace(/\.mp4$/,'.webm'),'video/webm']]).forEach(function(x){var so=document.createElement('source');so.src=x[0];so.type=x[1];vid.appendChild(so)});vid.muted=true;vid.defaultMuted=true;vid.loop=true;vid.playsInline=true;vid.setAttribute('playsinline','');vid.setAttribute('muted','');vid.setAttribute('aria-hidden','true');vid.preload='auto';vid.style.objectPosition=Math.round(fx*100)+'% center';
  stage.insertBefore(vid,cv.nextSibling);
  var bad=function(){if(vid){vid.remove();vid=null}go=false;loadAll();astart()};
  vid.lastChild.addEventListener('error',bad);
@@ -110,3 +110,20 @@ document.addEventListener('pointerover',function(e){var c=e.target.closest&&e.ta
 
 /* Videos de banner: sin movimiento si la persona lo pidió en su dispositivo */
 (function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelectorAll('video.bg').forEach(function(v){v.removeAttribute('autoplay');v.pause()})}}catch(e){}})();
+
+/* Deportistas: por ahora el botón no abre la página; muestra un aviso de «Próximamente» */
+(function(){try{
+var links=document.querySelectorAll('a.btn-dep[href="deportistas.html"],a.m-only[href="deportistas.html"]');
+if(!links.length||typeof HTMLDialogElement==='undefined')return;
+var d=document.createElement('dialog');d.className='soon';d.setAttribute('aria-labelledby','soon-t');
+d.innerHTML='<form method="dialog" class="soon-x"><button aria-label="Cerrar">×</button></form>'+
+ '<span class="eyebrow">Próximamente</span>'+
+ '<h2 id="soon-t">El progreso de tu deportista, en un solo lugar</h2>'+
+ '<p>Estamos preparando un espacio para las familias de Dynamic. Muy pronto podrás ver, de forma profesional y detallada, cómo avanza tu deportista.</p>'+
+ '<ul class="ticks"><li><span>Su nivel actual y la próxima meta</span></li><li><span>Las insignias que va conquistando en cada área</span></li><li><span>Las observaciones de sus entrenadores, con fotos y videos</span></li></ul>'+
+ '<div class="soon-a"><form method="dialog"><button class="btn primary">Entendido</button></form>'+
+ '<a class="btn line" href="https://wa.me/573212038857?text='+encodeURIComponent('Hola, quiero saber más sobre el seguimiento de avances de las deportistas.')+'" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></div>';
+document.body.appendChild(d);
+d.addEventListener('click',function(e){if(e.target===d)d.close()});
+links.forEach(function(a){a.setAttribute('aria-haspopup','dialog');a.addEventListener('click',function(e){e.preventDefault();var l=document.getElementById('links'),b=document.getElementById('menu-btn');if(l&&l.classList.contains('open')){l.classList.remove('open');if(b)b.setAttribute('aria-expanded','false')}d.showModal()})});
+}catch(e){}})();
